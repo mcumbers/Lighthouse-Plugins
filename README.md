@@ -1,72 +1,74 @@
-# Lighthouse plugin catalog (template)
+# <img width="32" height="32" src="https://raw.githubusercontent.com/mcumbers/Lighthouse/main/assets/icon/app-512.png"> Lighthouse Plugins
 
-This folder is a starting point for the `mcumbers/Lighthouse-Plugins` repo: the plugins
-Lighthouse's settings window can install. Copy everything here (including `.github`) into
-the new repo's root.
+**The official plugins for [Lighthouse](https://github.com/mcumbers/Lighthouse), the custom companion app for the BEACN Mix Create.**
 
-Lighthouse reads the newest release's `catalog.json`:
-`https://github.com/mcumbers/Lighthouse-Plugins/releases/latest/download/catalog.json`. It only
-uses the catalog if `catalog.json.sig` matches the update key built into Lighthouse, and only
-installs a download whose SHA-256 matches the catalog. How it works on Lighthouse's side is in
-Lighthouse's `docs/plugins.md` ("The plugin catalog").
+Plugins teach Lighthouse new tricks. Each one adds actions you can bind to your knobs and
+buttons, and can publish live values for the screen to show. This is where the official ones
+live: their source code, and the downloads Lighthouse installs them from.
 
-## Setting the repo up
+Lighthouse keeps to the essentials out of the box, and you add only the plugins you want.
 
-1. Create `mcumbers/Lighthouse-Plugins` on GitHub (public, so the downloads work without
-   signing in) and copy this folder's contents into it.
-2. Add the same two Actions secrets as the Lighthouse repo (Settings → Secrets and variables
-   → Actions): `UPDATE_KEY` (the update key file's contents) and `UPDATE_KEY_PASSWORD`. The
-   catalog has to be signed with the key Lighthouse has built in.
-3. Add plugins (below), then release (below).
+## Requirements
 
-## A plugin
+- **Lighthouse 1.4.0 or later** (not released yet), on Windows, macOS or Linux. Earlier
+  versions can't install plugins from here.
 
-Each plugin is a folder in `plugins/`, named after its id, with its `plugin.json` (the same
-file Lighthouse loads; see Lighthouse's `docs/plugins.md`). For the catalog it also carries:
+Some plugins need extra software, or only work on some systems. Each plugin's description says
+so.
 
-```json
-{
-  "id": "weather",
-  "name": "Weather",
-  "version": "1.0.0",
-  "description": "Current conditions and forecasts on cards.",
-  "author": "Michael Cumbers",
-  "homepage": "https://github.com/mcumbers/Lighthouse-Plugins/tree/main/plugins/weather",
-  "min_lighthouse": "1.3.0",
-  "protocol": 1,
-  "run": ["lighthouse-weather"],
-  "actions": []
-}
-```
+## Plugins
 
-`min_lighthouse` is optional: older copies of Lighthouse show the plugin as needing an update.
+The first plugins are on their way. They'll be listed here as they're released.
 
-Two kinds of plugin:
+The OBS Studio plugin comes with Lighthouse, so you won't find it here: its source is in the
+[main repo](https://github.com/mcumbers/Lighthouse/tree/main/plugins/obs).
 
-- **Compiled (Rust):** the folder has a `Cargo.toml`, and `run` names the program it builds
-  (`lighthouse-weather`, without `.exe`). The release builds it for every platform Lighthouse
-  runs on, and each download holds `plugin.json`, the program, and the folder's `assets/` if
-  there is one. Plugins use the SDK from the Lighthouse repo:
+## Install
 
-  ```toml
-  [dependencies]
-  lighthouse-plugin = { git = "https://github.com/mcumbers/Lighthouse", tag = "v1.3.0" }
-  ```
+You don't need to download anything from this page. In Lighthouse's settings window:
 
-- **Scripts** (Python, Node, ...): no `Cargo.toml`. The download is the whole folder, the same
-  for every platform (`any`). The script's interpreter has to be installed on the computer,
-  so say so in the description.
+1. Open the **Plugins** panel.
+2. Find the plugin under **Get more plugins**, and click **Install**.
+3. Bind its actions to a knob or button, like any other action.
 
-## Releasing
+When a plugin has a new version, the same list offers the update. You can switch a plugin off
+in the Plugins panel, so it doesn't run at all, or remove it.
 
-Raise the version in the `plugin.json` of each plugin that changed, commit, then tag and push:
+## Safety
+
+A plugin is a program that runs with your permissions, so only install ones you trust. The
+plugins here are published by Lighthouse's developer. The list of them is signed, and
+Lighthouse checks that signature, and every download against the list, before installing
+anything.
+
+## Write your own
+
+A plugin can be written in any language: it's a separate program that talks to Lighthouse over
+its standard input and output. You don't need this repo to make or use one, as Lighthouse also
+loads plugins from a folder on your computer. The
+[plugin docs](https://github.com/mcumbers/Lighthouse/blob/main/docs/plugins.md) have everything
+you need, including a quick start.
+
+## Maintaining this repo
+
+Each plugin is a folder in `plugins/`, named after its id, with its `plugin.json`. As well as
+the usual fields, the catalog uses `description`, `author`, `homepage` and `min_lighthouse`
+(the oldest Lighthouse it works with).
+
+- **Rust plugins** have a `Cargo.toml`, and are built for every platform Lighthouse runs on.
+  The download holds `plugin.json`, the program that `run` names (without `.exe`), and the
+  `assets` folder if there is one.
+- **Script plugins** (Python, Node and so on) have no `Cargo.toml`. The whole folder is the
+  download, the same for every platform. Say in the description which interpreter it needs.
+
+To release, raise the version of each plugin that changed, commit, then push a new tag starting
+with `v`, such as the date:
 
 ```
 git tag v2026.12.1
 git push origin main v2026.12.1
 ```
 
-(Any tag starting with `v` works; a date is easy to keep unique.) `.github/workflows/release.yml`
-builds every plugin, writes `catalog.json` with every download's SHA-256, signs it, and leaves
-a **draft** release. Look it over and publish it: Lighthouse only sees published releases,
-and each release holds the whole catalog, so older releases can be deleted.
+The [release workflow](.github/workflows/release.yml) builds every plugin, signs the catalog
+and drafts a release. Lighthouse sees it once it's published. Signing needs the `UPDATE_KEY` and
+`UPDATE_KEY_PASSWORD` Actions secrets, the same ones as the main repo.
