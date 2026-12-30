@@ -1,0 +1,75 @@
+{
+  "id": "weather",
+  "name": "Weather",
+  "version": "1.0.0",
+  "description": "Current weather and forecast cards for the screen. No account needed. Weather from Open-Meteo.com, which gets the place you choose and your IP address.",
+  "author": "Michael Cumbers",
+  "homepage": "https://github.com/mcumbers/Lighthouse-Plugins/tree/main/plugins/weather",
+  "min_lighthouse": "1.4.0",
+  "protocol": 1,
+  "run": ["lighthouse-weather"],
+  "settings": [
+    { "key": "place", "label": "Place", "type": "text", "placeholder": "A city or postal code, e.g. Paris, France" },
+    { "key": "temperature", "label": "Temperature", "type": "select", "default": "celsius", "options": [
+      { "value": "celsius", "label": "Celsius (°C)" },
+      { "value": "fahrenheit", "label": "Fahrenheit (°F)" }
+    ] },
+    { "key": "wind", "label": "Wind speed", "type": "select", "default": "kmh", "options": [
+      { "value": "kmh", "label": "km/h" },
+      { "value": "mph", "label": "mph" },
+      { "value": "ms", "label": "m/s" },
+      { "value": "kn", "label": "Knots" }
+    ] },
+    { "key": "clock", "label": "Hours", "type": "select", "default": "24h", "options": [
+      { "value": "24h", "label": "24-hour (15:00)" },
+      { "value": "12h", "label": "12-hour (3 PM)" }
+    ] }
+  ],
+  "actions": [],
+  "data": [
+    { "key": "temp", "label": "Temperature", "type": "number", "unit": "°", "min": -30, "max": 45 },
+    { "key": "feels", "label": "Feels like", "type": "number", "unit": "°", "min": -30, "max": 45 },
+    { "key": "high", "label": "Today's high", "type": "number", "unit": "°", "min": -30, "max": 45 },
+    { "key": "low", "label": "Today's low", "type": "number", "unit": "°", "min": -30, "max": 45 },
+    { "key": "rain", "label": "Chance of rain today", "type": "number", "unit": "%" },
+    { "key": "humidity", "label": "Humidity", "type": "number", "unit": "%" },
+    { "key": "wind", "label": "Wind" },
+    { "key": "conditions", "label": "Conditions" },
+    { "key": "place", "label": "Place" },
+    { "key": "icon", "label": "Icon name" },
+    { "key": "ready", "label": "Has weather", "type": "bool" },
+    { "key": "message", "label": "Message when there's no weather" },
+    { "key": "days", "label": "Next days", "type": "list" },
+    { "key": "hours", "label": "Next hours", "type": "list" }
+  ],
+  "cards": [
+    {
+      "id": "current",
+      "name": "Current weather",
+      "description": "The weather now: a picture of it, the temperature, and today's high and low.",
+      "default_size": [2, 2],
+      "min_size": [1, 1],
+      "settings": [
+        { "key": "detail", "label": "Bottom line", "type": "select", "default": "range", "options": [
+          { "value": "range", "label": "High and low" },
+          { "value": "feels", "label": "Feels like" },
+          { "value": "wind", "label": "Wind" },
+          { "value": "place", "label": "Place" }
+        ] }
+      ]
+    },
+    {
+      "id": "forecast",
+      "name": "Forecast",
+      "description": "The next days or hours, as many as fit across the card.",
+      "default_size": [4, 2],
+      "min_size": [2, 1],
+      "settings": [
+        { "key": "show", "label": "Show", "type": "select", "default": "days", "options": [
+          { "value": "days", "label": "Days" },
+          { "value": "hours", "label": "Hours" }
+        ] }
+      ]
+    }
+  ]
+}

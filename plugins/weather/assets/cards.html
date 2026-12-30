@@ -1,0 +1,111 @@
+<!--
+  The weather plugin's cards. Lighthouse puts "weather-" in front of every class here, so a
+  theme can restyle them: .weather-temp, .weather-name and so on. The colours come from the
+  theme (see "Plugins' cards" in Lighthouse's docs/themes.md).
+
+  Values: data.weather.* from plugin.json. A slot is about 86 by 97 pixels.
+-->
+<style>
+  /* Both cards show a message instead while there's no weather. */
+  .message {
+    width: 100%; height: 100%; padding: 8px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 13px; color: var(--lh-muted);
+  }
+  .now, .forecast { width: 100%; height: 100%; display: none; color: var(--lh-text); }
+  .card { width: 100%; height: 100%; }
+  .card[data-ready="true"] .message { display: none; }
+  .card[data-ready="true"] .now, .card[data-ready="true"] .forecast { display: flex; }
+
+  /* Current weather: the picture above the temperature, or beside it on a card one row high. */
+  .now { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; }
+  .now .icon { display: block; width: 84px; height: 84px; flex-shrink: 0; }
+  .now .words { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  .now .temp { font-size: 42px; font-weight: 700; line-height: 1; padding-left: 0.3em; }
+  .now .conditions { font-size: 15px; font-weight: 600; padding-top: 4px; white-space: nowrap; }
+  .now .detail { font-size: 13px; color: var(--lh-muted); padding-top: 2px; white-space: nowrap; }
+  .detail > span { display: none; }
+  .detail[data-detail="range"] .range, .detail[data-detail="feels"] .feels,
+  .detail[data-detail="wind"] .wind, .detail[data-detail="place"] .place { display: block; }
+
+  .lh-card[data-h="1"] .now { flex-direction: row; gap: 10px; }
+  .lh-card[data-h="1"] .now .icon { width: 60px; height: 60px; }
+  .lh-card[data-h="1"] .now .words { align-items: flex-start; }
+  .lh-card[data-h="1"] .now .temp { font-size: 30px; padding-left: 0; }
+  .lh-card[data-h="1"] .now .conditions { font-size: 13px; }
+  .lh-card[data-h="1"] .now .detail { font-size: 12px; }
+  .lh-card[data-h="3"] .now .icon, .lh-card[data-h="4"] .now .icon { width: 130px; height: 130px; }
+  .lh-card[data-h="3"] .now .temp, .lh-card[data-h="4"] .now .temp { font-size: 58px; }
+  .lh-card[data-h="3"] .now .conditions, .lh-card[data-h="4"] .now .conditions { font-size: 18px; }
+  .lh-card[data-h="3"] .now .detail, .lh-card[data-h="4"] .now .detail { font-size: 15px; }
+  /* One slot wide: only the picture and the temperature. */
+  .lh-card[data-w="1"] .now { flex-direction: column; gap: 0; padding: 4px; }
+  .lh-card[data-w="1"] .now .icon { width: 48px; height: 48px; }
+  .lh-card[data-w="1"] .now .temp { font-size: 24px; padding-left: 0.3em; }
+  .lh-card[data-w="1"] .now .conditions, .lh-card[data-w="1"] .now .detail { display: none; }
+
+  /* Forecast: a column each, as many as there's room for. */
+  .forecast { align-items: stretch; padding: 8px 6px; }
+  .list { display: none; width: 100%; height: 100%; }
+  .forecast[data-show="days"] .days, .forecast[data-show="hours"] .hours { display: flex; }
+  .step {
+    flex: 1; min-width: 0; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .step .name { font-size: 14px; font-weight: 600; color: var(--lh-muted); white-space: nowrap; }
+  .step .icon { display: block; width: 52px; height: 52px; }
+  .step .main { font-size: 20px; font-weight: 700; line-height: 1.1; padding-left: 0.3em; }
+  .step .low { font-size: 15px; color: var(--lh-muted); line-height: 1.1; padding-left: 0.3em; }
+  .step .low[data-low=""] { display: none; }
+  .lh-card[data-w="2"] .step:nth-child(n+4) { display: none; }
+  .lh-card[data-w="3"] .step:nth-child(n+5) { display: none; }
+  .lh-card[data-w="4"] .step:nth-child(n+6) { display: none; }
+  .lh-card[data-w="5"] .step:nth-child(n+7) { display: none; }
+  .lh-card[data-w="6"] .step:nth-child(n+8) { display: none; }
+  .lh-card[data-h="1"] .forecast { padding: 4px 6px; }
+  .lh-card[data-h="1"] .step { gap: 0; }
+  .lh-card[data-h="1"] .step .name { font-size: 12px; }
+  .lh-card[data-h="1"] .step .icon { width: 38px; height: 38px; }
+  .lh-card[data-h="1"] .step .main { font-size: 16px; }
+  .lh-card[data-h="1"] .step .low { display: none; }
+  .lh-card[data-h="3"] .step, .lh-card[data-h="4"] .step { gap: 10px; }
+  .lh-card[data-h="3"] .step .main, .lh-card[data-h="4"] .step .main { font-size: 24px; }
+</style>
+
+<template data-card="current">
+  <div class="card" data-ready="{{data.weather.ready}}">
+    <div class="message">{{data.weather.message}}</div>
+    <div class="now">
+      <img class="icon" src="lh-plugin://weather/icons/{{data.weather.icon}}.svg">
+      <div class="words">
+        <div class="temp">{{data.weather.temp}}°</div>
+        <div class="conditions">{{data.weather.conditions}}</div>
+        <div class="detail" data-detail="{{card.settings.detail}}">
+          <span class="range">High {{data.weather.high}}° · Low {{data.weather.low}}°</span>
+          <span class="feels">Feels like {{data.weather.feels}}°</span>
+          <span class="wind">Wind {{data.weather.wind}}</span>
+          <span class="place">{{data.weather.place}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template data-card="forecast">
+  <div class="card" data-ready="{{data.weather.ready}}">
+    <div class="message">{{data.weather.message}}</div>
+    <div class="forecast" data-show="{{card.settings.show}}">
+      <div class="list days">{{data.weather.days}}</div>
+      <div class="list hours">{{data.weather.hours}}</div>
+    </div>
+  </div>
+</template>
+
+<template data-rows="forecast">
+  <div class="step">
+    <div class="name">{{row.name}}</div>
+    <img class="icon" src="lh-plugin://weather/icons/{{row.icon}}.svg">
+    <div class="main">{{row.main}}°</div>
+    <div class="low" data-low="{{row.low}}">{{row.low}}°</div>
+  </div>
+</template>
