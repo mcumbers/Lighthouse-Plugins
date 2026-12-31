@@ -10,8 +10,8 @@ Lighthouse keeps to the essentials out of the box, and you add only the plugins 
 
 ## Requirements
 
-- **Lighthouse 1.4.0 or later** (not released yet), on Windows, macOS or Linux. Earlier
-  versions can't install plugins from here.
+- **Lighthouse 1.4.0 or later**, on Windows, macOS or Linux. Earlier versions can't install
+  plugins from here.
 
 Some plugins need extra software, or only work on some systems. Each plugin's description says
 so.
