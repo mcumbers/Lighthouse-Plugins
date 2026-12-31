@@ -2,9 +2,9 @@
 
 **The official plugins for [Lighthouse](https://github.com/mcumbers/Lighthouse), the custom companion app for the BEACN Mix Create.**
 
-Plugins teach Lighthouse new tricks. Each one adds actions you can bind to your knobs and
-buttons, and can publish live values for the screen to show. This is where the official ones
-live: their source code, and the downloads Lighthouse installs them from.
+Plugins teach Lighthouse new tricks. They can add actions to bind to your knobs and buttons,
+cards for the screen, and live values to show on it. This is where the official ones live:
+their source code, and the downloads Lighthouse installs them from.
 
 Lighthouse keeps to the essentials out of the box, and you add only the plugins you want.
 
@@ -18,7 +18,9 @@ so.
 
 ## Plugins
 
-The first plugins are on their way. They'll be listed here as they're released.
+| Plugin | What it adds | Works on |
+| --- | --- | --- |
+| [Weather](plugins/weather) | Current weather and forecast cards for the screen, for any place in the world. No account needed. | Windows, macOS, Linux |
 
 The OBS Studio plugin comes with Lighthouse, so you won't find it here: its source is in the
 [main repo](https://github.com/mcumbers/Lighthouse/tree/main/plugins/obs).
@@ -29,7 +31,8 @@ You don't need to download anything from this page. In Lighthouse's settings win
 
 1. Open the **Plugins** panel.
 2. Find the plugin under **Get more plugins**, and click **Install**.
-3. Bind its actions to a knob or button, like any other action.
+3. Fill in its settings, if it has any.
+4. Bind its actions to a knob or button, or add its cards with **Edit Screen Layout**.
 
 When a plugin has a new version, the same list offers the update. You can switch a plugin off
 in the Plugins panel, so it doesn't run at all, or remove it.
